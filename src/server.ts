@@ -1,0 +1,13 @@
+import "dotenv/config";                       // sabse pehle .env load karo
+import express from "express";                // server library
+import { auth, requireRole } from "./auth";   // humari auth file
+
+const app = express();                        // app banao
+app.use(express.json());                      // JSON data padho
+app.use("/api/auth", auth);                   // auth routes jodo
+
+app.get("/api/admin/test", requireRole("ADMIN"), (req, res) => { // sirf admin
+  res.json({ message: "Hello admin" });
+});
+
+app.listen(4000, () => console.log("Server on http://localhost:4000")); // port 4000
