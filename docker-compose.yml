@@ -1,0 +1,28 @@
+services:                       # Docker jo programs chalayega
+  postgres:                     # main database
+    image: postgres:16          # PostgreSQL version 16
+    environment:                # database ki settings
+      POSTGRES_USER: market
+      POSTGRES_PASSWORD: market_dev
+      POSTGRES_DB: marketplace
+    ports:
+      - "5433:5432"             # laptop port : container port
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # data save rehta hai
+
+  redis:                        # cart aur session ke liye
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  elasticsearch:                # product search
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.15.0
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms512m -Xmx512m
+    ports:
+      - "9200:9200"
+
+volumes:
+  pgdata:

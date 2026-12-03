@@ -1,0 +1,140 @@
+// Database client banane ki setting
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Kaunsa database aur uska address (.env se)
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// enum = fixed options ki list
+enum Role {
+  CUSTOMER
+  VENDOR
+  ADMIN
+}
+
+enum VendorStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum FulfilmentStatus {
+  PLACED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+// model = database table
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(CUSTOMER)
+  createdAt    DateTime @default(now())
+  vendor       Vendor?
+  orders       Order[]
+  reviews      Review[]
+}
+
+model Vendor {
+  id                String        @id @default(uuid())
+  userId            String        @unique
+  user              User          @relation(fields: [userId], references: [id])
+  shopName          String        @unique
+  status            VendorStatus  @default(PENDING)
+  commissionBps     Int           @default(1000)
+  razorpayAccountId String?
+  products          Product[]
+  vendorOrders      VendorOrder[]
+}
+
+model Product {
+  id          String      @id @default(uuid())
+  vendorId    String
+  vendor      Vendor      @relation(fields: [vendorId], references: [id])
+  title       String
+  description String
+  category    String
+  pricePaise  Int
+  stock       Int         @default(0)
+  imageKeys   String[]
+  isActive    Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  orderItems  OrderItem[]
+  reviews     Review[]
+
+  @@index([vendorId])
+}
+
+model Order {
+  id            String        @id @default(uuid())
+  customerId    String
+  customer      User          @relation(fields: [customerId], references: [id])
+  address       String
+  totalPaise    Int
+  discountPaise Int           @default(0)
+  couponId      String?
+  coupon        Coupon?       @relation(fields: [couponId], references: [id])
+  paymentStatus PaymentStatus @default(PENDING)
+  paymentRef    String?       @unique
+  createdAt     DateTime      @default(now())
+  vendorOrders  VendorOrder[]
+}
+
+model VendorOrder {
+  id              String           @id @default(uuid())
+  orderId         String
+  order           Order            @relation(fields: [orderId], references: [id])
+  vendorId        String
+  vendor          Vendor           @relation(fields: [vendorId], references: [id])
+  status          FulfilmentStatus @default(PLACED)
+  subtotalPaise   Int
+  commissionPaise Int
+  items           OrderItem[]
+
+  @@unique([orderId, vendorId])
+}
+
+model OrderItem {
+  id             String      @id @default(uuid())
+  vendorOrderId  String
+  vendorOrder    VendorOrder @relation(fields: [vendorOrderId], references: [id])
+  productId      String
+  product        Product     @relation(fields: [productId], references: [id])
+  quantity       Int
+  unitPricePaise Int
+}
+
+model Review {
+  id        String  @id @default(uuid())
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  rating    Int
+  comment   String?
+
+  @@unique([userId, productId])
+}
+
+model Coupon {
+  id         String   @id @default(uuid())
+  code       String   @unique
+  percentOff Int
+  expiresAt  DateTime
+  orders     Order[]
+}
