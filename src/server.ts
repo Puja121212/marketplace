@@ -6,6 +6,8 @@ import { products } from "./product";
 import { uploads } from "./upload";
 import { search } from "./search";
 import { cart } from "./cart";
+import { orders } from "./order";
+
 
 
 const app = express();                        // app banao
@@ -16,6 +18,7 @@ app.use("/api", products);
 app.use("/api", uploads);   
 app.use("/api", search);  
 app.use("/api", cart);
+app.use("/api", orders);
 
 app.get("/api/admin/test", requireRole("ADMIN"), (req, res) => { // sirf admin
   res.json({ message: "Hello admin" });
