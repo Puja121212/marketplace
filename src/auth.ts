@@ -3,6 +3,17 @@ import { PrismaClient, Prisma } from "@prisma/client";   // database client
 import bcrypt from "bcryptjs";                           // password hashing
 import jwt from "jsonwebtoken";                          // token
 import { z } from "zod";                                 // input validation
+import Redis from "ioredis";                       // Redis se baat karne wali library
+import { randomBytes } from "crypto";              // random string banane ke liye
+
+const redis = new Redis("redis://localhost:6379"); // Docker wale Redis se connect
+
+async function issueTokens(user: { id: string; role: string }) {  // dono token banane wala function
+  const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET!, { expiresIn: "15m" }); // access token
+  const refreshToken = randomBytes(32).toString("hex");           // lambi random string
+  await redis.set(`refresh:${refreshToken}`, user.id, "EX", 60 * 60 * 24 * 7); // 7 din baad apne aap delete
+  return { token, refreshToken };                                 // dono wapas do
+}
 
 const prisma = new PrismaClient();                       // database connection
 const secret = process.env.JWT_SECRET!;                  // .env se secret (! = value zaroor hai)
@@ -49,8 +60,7 @@ auth.post("/login", async (req, res) => {                // POST /login
       res.status(401).json({ error: "Wrong email or password" });
       return;
     }
-    const token = jwt.sign({ id: user.id, role: user.role }, secret, { expiresIn: "15m" }); // 15 min ka token
-    res.json({ token });                                 // token bhejo
+      res.json(await issueTokens(user));             // dono token bhejo                               // token bhejo
   } catch (e) {
     console.error(e);
     res.status(500).json({ error: "Server error" });
@@ -73,3 +83,28 @@ export function requireRole(...roles: string[]) {        // kaunse roles allowed
     }
   };
 }
+auth.post("/refresh", async (req, res) => {        // naya access token
+  try {
+    const key = `refresh:${req.body.refreshToken}`; // Redis ki key
+    const userId = await redis.getdel(key);        // padho aur delete karo (ek hi baar use)
+    const user = userId ? await prisma.user.findUnique({ where: { id: userId } }) : null; // user dhundo
+    if (!user) {                                   // token galat ya expired
+      res.status(401).json({ error: "Please log in" });
+      return;
+    }
+    res.json(await issueTokens(user));             // naye dono token
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+auth.post("/logout", async (req, res) => {         // logout
+  try {
+    await redis.del(`refresh:${req.body.refreshToken}`); // refresh token mitao
+    res.json({ message: "Logged out" });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ error: "Server error" });
+  }
+});
