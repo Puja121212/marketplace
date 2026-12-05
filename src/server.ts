@@ -1,13 +1,16 @@
 import "dotenv/config";                       // sabse pehle .env load karo
 import express from "express";                // server library
 import { auth, requireRole } from "./auth";   // humari auth file
-import { vendors } from "./vendor";   // imports ke saath
+import { vendors } from "./vendor";   
+import { products } from "./product";   
+
 
 
 const app = express();                        // app banao
 app.use(express.json());                      // JSON data padho
 app.use("/api/auth", auth);                   // auth routes jodo
-app.use("/api", vendors);             // app.use("/api/auth", auth) ke neeche
+app.use("/api", vendors);             
+app.use("/api", products);              
 
 app.get("/api/admin/test", requireRole("ADMIN"), (req, res) => { // sirf admin
   res.json({ message: "Hello admin" });
