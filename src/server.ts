@@ -7,6 +7,7 @@ import { uploads } from "./upload";
 import { search } from "./search";
 import { cart } from "./cart";
 import { orders } from "./order";
+import { payments } from "./payment";
 
 
 
@@ -19,6 +20,9 @@ app.use("/api", uploads);
 app.use("/api", search);  
 app.use("/api", cart);
 app.use("/api", orders);
+app.use("/api", payments);
+app.use(express.static("public"));
+
 
 app.get("/api/admin/test", requireRole("ADMIN"), (req, res) => { // sirf admin
   res.json({ message: "Hello admin" });

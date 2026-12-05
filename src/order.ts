@@ -70,7 +70,7 @@ orders.patch("/vendor-orders/:id/status", requireRole("VENDOR"), async (req, res
   if (!input.success) { res.status(400).json({ error: "Invalid status" }); return; }
   try {
     const result = await prisma.vendorOrder.updateMany({
-      where: { id: req.params.id, vendor: { userId: res.locals.user.id }, status: previous[input.data.status] }, // apna order, sahi pichla status
+           where: { id: req.params.id, vendor: { userId: res.locals.user.id }, status: previous[input.data.status], order: { paymentStatus: "PAID" } },
       data: { status: input.data.status },
     });
     if (result.count === 0) { res.status(409).json({ error: "Status change not allowed" }); return; }

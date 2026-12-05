@@ -1,0 +1,12 @@
+<!doctype html>
+<button id="pay">Pay (Test)</button>
+<pre id="out"></pre>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+  const q = new URLSearchParams(location.search);          // URL se key aur order
+  document.getElementById("pay").onclick = () => new Razorpay({
+    key: q.get("key"),
+    order_id: q.get("order"),
+    handler: (r) => document.getElementById("out").textContent = JSON.stringify(r), // result dikhao
+  }).open();
+</script>
