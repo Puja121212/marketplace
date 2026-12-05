@@ -15,7 +15,7 @@ async function issueTokens(user: { id: string; role: string }) {  // dono token 
   return { token, refreshToken };                                 // dono wapas do
 }
 
-const prisma = new PrismaClient();                       // database connection
+export const prisma = new PrismaClient();                // database connection                     // database connection
 const secret = process.env.JWT_SECRET!;                  // .env se secret (! = value zaroor hai)
 export const auth = Router();                            // auth ke routes ka group
 
