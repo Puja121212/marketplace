@@ -4,8 +4,7 @@ import { auth, requireRole } from "./auth";   // humari auth file
 import { vendors } from "./vendor";   
 import { products } from "./product";   
 import { uploads } from "./upload";
-
-
+import { search } from "./search";
 
 
 const app = express();                        // app banao
@@ -13,7 +12,8 @@ app.use(express.json());                      // JSON data padho
 app.use("/api/auth", auth);                   // auth routes jodo
 app.use("/api", vendors);             
 app.use("/api", products);         
-app.use("/api", uploads);     
+app.use("/api", uploads);   
+app.use("/api", search);  
 
 app.get("/api/admin/test", requireRole("ADMIN"), (req, res) => { // sirf admin
   res.json({ message: "Hello admin" });

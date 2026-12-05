@@ -1,6 +1,7 @@
 import { Router, Request, Response } from "express";    // Express tools
 import { z } from "zod";                                // input check
-import { prisma, requireRole } from "./auth";           // database aur role checker
+import { prisma, requireRole } from "./auth";  
+import { syncProduct } from "./search";         // database aur role checker
 
 export const products = Router();                       // product routes ka group
 
@@ -41,7 +42,9 @@ products.post("/products", requireRole("VENDOR"), safe(async (req, res) => { // 
   if (!input.success) { res.status(400).json({ error: "Invalid input" }); return; }
   if (!shop) { res.status(403).json({ error: "Shop not approved" }); return; }
   const data = input.data as Required<typeof input.data>; // saari fields maujood hain
-  res.status(201).json(await prisma.product.create({ data: { ...data, vendorId: shop.id, imageKeys: [] } }));
+    const created = await prisma.product.create({ data: { ...data, vendorId: shop.id, imageKeys: [] } });
+  await syncProduct(created.id);
+  res.status(201).json(created);
 }));
 
 products.patch("/products/:id", requireRole("VENDOR"), safe(async (req, res) => { // edit
@@ -54,6 +57,7 @@ products.patch("/products/:id", requireRole("VENDOR"), safe(async (req, res) => 
     data: input.data,
   });
   if (result.count === 0) { res.status(404).json({ error: "Not found" }); return; }
+    await syncProduct(req.params.id);
   res.json({ message: "Updated" });
 }));
 
@@ -65,5 +69,6 @@ products.delete("/products/:id", requireRole("VENDOR"), safe(async (req, res) =>
     data: { isActive: false },
   });
   if (result.count === 0) { res.status(404).json({ error: "Not found" }); return; }
+    await syncProduct(req.params.id);
   res.json({ message: "Deleted" });
 }));
