@@ -24,5 +24,12 @@ services:                       # Docker jo programs chalayega
     ports:
       - "9200:9200"
 
+  s3:                           # local nakli S3
+    image: adobe/s3mock:latest
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: marketplace  # bucket apne aap banega
+    ports:
+      - "9090:9090"
+
 volumes:
   pgdata:
