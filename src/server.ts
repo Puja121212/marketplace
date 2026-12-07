@@ -9,8 +9,7 @@ import { cart } from "./cart";
 import { orders } from "./order";
 import { payments } from "./payment";
 import { reviews } from "./review";
-
-
+import { coupons } from "./coupon";
 
 
 const app = express();                        // app banao
@@ -25,6 +24,7 @@ app.use("/api", orders);
 app.use("/api", payments);
 app.use(express.static("public"));
 app.use("/api", reviews);
+app.use("/api", coupons);
 
 
 app.get("/api/admin/test", requireRole("ADMIN"), (req, res) => { // sirf admin

@@ -6,12 +6,21 @@ import { getCart } from "./cart";                          // cart padhne wala f
 export const orders = Router();
 
 orders.post("/orders", requireRole("CUSTOMER"), async (req, res) => { // checkout
-  const input = z.object({ address: z.string().trim().min(10) }).safeParse(req.body);
+  const input = z.object({
+    address: z.string().trim().min(10),
+    couponCode: z.string().trim().toUpperCase().optional(),   // optional coupon
+  }).safeParse(req.body);
   if (!input.success) { res.status(400).json({ error: "Enter full address" }); return; }
   try {
     const userId = res.locals.user.id;
     const { items } = await getCart(userId);
     if (items.length === 0) { res.status(400).json({ error: "Cart is empty" }); return; }
+
+    const coupon = input.data.couponCode                       // coupon sahi aur expire nahi hua?
+      ? await prisma.coupon.findFirst({ where: { code: input.data.couponCode, expiresAt: { gt: new Date() } } })
+      : null;
+    if (input.data.couponCode && !coupon) { res.status(400).json({ error: "Invalid or expired coupon" }); return; }
+    const pct = coupon?.percentOff ?? 0;                       // discount percent
 
     const order = await prisma.$transaction(async (tx) => { // sab ho ya kuch nahi
       const groups = new Map<string, { bps: number; lines: { productId: string; quantity: number; unitPricePaise: number }[] }>();
@@ -27,16 +36,19 @@ orders.post("/orders", requireRole("CUSTOMER"), async (req, res) => { // checkou
         groups.set(p.vendorId, group);
       }
       const parts = [...groups].map(([vendorId, g]) => {
-        const subtotalPaise = g.lines.reduce((s, l) => s + l.unitPricePaise * l.quantity, 0);
-        const commissionPaise = Math.round((subtotalPaise * g.bps) / 10000); // 1000 bps = 10%
-        return { vendorId, subtotalPaise, commissionPaise, items: { create: g.lines } };
+        const gross = g.lines.reduce((s, l) => s + l.unitPricePaise * l.quantity, 0);   // discount se pehle
+        const subtotalPaise = gross - Math.round((gross * pct) / 100);                  // discount ke baad
+        const commissionPaise = Math.round((subtotalPaise * g.bps) / 10000);            // 1000 bps = 10%
+        return { vendorId, subtotalPaise, commissionPaise, gross, items: { create: g.lines } };
       });
       return tx.order.create({
         data: {
           customerId: userId,
           address: input.data.address,
           totalPaise: parts.reduce((s, v) => s + v.subtotalPaise, 0),
-          vendorOrders: { create: parts },                 // har shop ka alag part
+          discountPaise: parts.reduce((s, v) => s + (v.gross - v.subtotalPaise), 0),
+          couponId: coupon?.id,
+          vendorOrders: { create: parts.map(({ gross, ...rest }) => rest) }, // gross database column nahi hai
         },
         include: { vendorOrders: { include: { items: true } } },
       });
