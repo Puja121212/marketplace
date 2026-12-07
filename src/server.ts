@@ -8,6 +8,8 @@ import { search } from "./search";
 import { cart } from "./cart";
 import { orders } from "./order";
 import { payments } from "./payment";
+import { reviews } from "./review";
+
 
 
 
@@ -22,6 +24,7 @@ app.use("/api", cart);
 app.use("/api", orders);
 app.use("/api", payments);
 app.use(express.static("public"));
+app.use("/api", reviews);
 
 
 app.get("/api/admin/test", requireRole("ADMIN"), (req, res) => { // sirf admin
