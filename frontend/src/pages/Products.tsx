@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
 
+
 type Product = { id: string; title: string; category: string; pricePaise: number };
 
 export default function Products() {
@@ -37,6 +38,8 @@ export default function Products() {
           <option value="newest">Newest</option>
         </select>
         <Link to="/login" className="rounded bg-gray-200 p-2">Login</Link>
+        <Link to="/cart" className="rounded bg-gray-200 p-2">Cart</Link>
+        <Link to="/orders" className="rounded bg-gray-200 p-2">Orders</Link>
       </div>
       {message && <p className="mb-2 text-sm text-blue-700">{message}</p>}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
