@@ -40,6 +40,8 @@ export default function Products() {
         <Link to="/login" className="rounded bg-gray-200 p-2">Login</Link>
         <Link to="/cart" className="rounded bg-gray-200 p-2">Cart</Link>
         <Link to="/orders" className="rounded bg-gray-200 p-2">Orders</Link>
+        <Link to="/vendor" className="rounded bg-gray-200 p-2">Sell</Link>
+        <Link to="/admin" className="rounded bg-gray-200 p-2">Admin</Link>
       </div>
       {message && <p className="mb-2 text-sm text-blue-700">{message}</p>}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
