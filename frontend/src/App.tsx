@@ -10,6 +10,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Products />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/orders" element={<Orders />} />
       </Routes>
     </BrowserRouter>
   );
