@@ -3,7 +3,7 @@ import { Client } from "@elastic/elasticsearch";           // search engine clie
 import { z } from "zod";                                   // input check
 import { prisma, requireRole } from "./auth";
 
-const es = new Client({ node: "http://localhost:9200" });  // Elasticsearch ka address
+const es = new Client({ node: process.env.ELASTIC_URL ?? "http://localhost:9200" });
 const index = "products";                                  // index = search wali table
 export const search = Router();
 

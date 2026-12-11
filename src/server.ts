@@ -1,3 +1,4 @@
 import app from "./app";
 
-app.listen(4000, () => console.log("Server on http://localhost:4000")); // port 4000
+const port = Number(process.env.PORT) || 4000;   // hosting PORT deti hai
+app.listen(port, () => console.log(`Server on port ${port}`));

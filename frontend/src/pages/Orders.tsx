@@ -13,7 +13,7 @@ export default function Orders() {
   useEffect(() => { api("/orders").then(setOrders).catch((e) => setMessage(e.message)); }, []);
 
   async function invoice(id: string) {                      // PDF token ke saath download
-    const res = await fetch(`/api/orders/${id}/invoice`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
+   const res = await fetch(`${import.meta.env.VITE_API_URL ?? ""}/api/orders/${id}/invoice`, { headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } });
     if (!res.ok) { setMessage("Invoice not available"); return; }
     window.open(URL.createObjectURL(await res.blob()));
   }

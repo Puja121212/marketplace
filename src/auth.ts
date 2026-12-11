@@ -6,7 +6,7 @@ import { z } from "zod";                                 // input validation
 import Redis from "ioredis";                       // Redis se baat karne wali library
 import { randomBytes } from "crypto";              // random string banane ke liye
 
-export const redis = new Redis("redis://localhost:6379");// Docker wale Redis se connect
+export const redis = new Redis(process.env.REDIS_URL ?? "redis://localhost:6379");
 
 async function issueTokens(user: { id: string; role: string }) {  // dono token banane wala function
   const token = jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET!, { expiresIn: "15m" }); // access token

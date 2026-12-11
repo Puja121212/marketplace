@@ -1,5 +1,6 @@
 import "dotenv/config";                       // sabse pehle .env load karo
-import express from "express";                // server library
+import express from "express"; 
+import cors from "cors";               // server library
 import { auth, requireRole } from "./auth";
 import { vendors } from "./vendor";
 import { products } from "./product";
@@ -14,7 +15,8 @@ import { invoices } from "./invoice";
 import { analytics } from "./analytics";
 import { dashboard } from "./dashboard";
 
-const app = express();                        // app banao
+const app = express();   
+app.use(cors({ origin: process.env.FRONTEND_URL ?? true }));   // sirf frontend ko allow                     // app banao
 app.use(express.json());                      // JSON data padho
 app.use("/api/auth", auth);
 app.use("/api", vendors);

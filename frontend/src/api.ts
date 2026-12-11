@@ -1,6 +1,7 @@
 export async function api(path: string, options: { method?: string; body?: unknown } = {}) {
   const token = localStorage.getItem("token");
-  const res = await fetch(`/api${path}`, {
+ const base = import.meta.env.VITE_API_URL ?? "";          // deploy par backend ka address
+const res = await fetch(`${base}/api${path}`, {
     method: options.method ?? "GET",
     headers: {
       "Content-Type": "application/json",
